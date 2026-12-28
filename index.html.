@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Retail Forecast</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  font-family: Arial, sans-serif;
+  background: #f0f4f8;
+  color: #172b3a;
+  padding: 20px;
+  max-width: 750px;
+  margin: auto;
+}
+section {
+  background: white;
+  padding: 20px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+h1 { color: #176b50; }
+label { display: block; margin: 12px 0 5px; }
+input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #b5c5cd;
+  border-radius: 8px;
+  font-size: 16px;
+}
+button {
+  width: 100%;
+  padding: 15px;
+  background: #176b50;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  font-size: 18px;
+}
+.result { font-size: 20px; font-weight: bold; }
+small { color: #526671; }
+</style>
+</head>
+<body>
+<h1>Open Retail Forecast</h1>
+<p>Estimate weekly retail sales using local households, spending and expected market share.</p>
+
+<form id="forecast">
+<section>
+<h2>Local catchment</h2>
+
+<label>Households within 500 metres</label>
+<input id="h1" type="number" min="0" value="200" required>
+
+<label>Expected market share (%)</label>
+<input id="s1" type="number" min="0" max="100" value="25" required>
+
+<label>Additional households from 500m to 1km</label>
+<input id="h2" type="number" min="0" value="400" required>
+
+<label>Expected market share (%)</label>
+<input id="s2" type="number" min="0" max="100" value="15" required>
+
+<label>Additional households from 1km to 3km</label>
+<input id="h3" type="number" min="0" value="800" required>
+
+<label>Expected market share (%)</label>
+<input id="s3" type="number" min="0" max="100" value="5" required>
+</section>
+
+<section>
+<h2>Weekly household spending</h2>
+
+<label>Meat and poultry (£)</label>
+<input id="meat" type="number" min="0" step="0.01" value="20" required>
+
+<label>Other groceries (£), excluding meat</label>
+<input id="grocery" type="number" min="0" step="0.01" value="40" required>
+
+<p><small>Adjust market shares to reflect competition, accessibility and customer preferences.</small></p>
+
+<button type="submit">Calculate forecast</button>
+</section>
+</form>
+
+<section aria-live="polite">
+<h2>Estimated weekly turnover</h2>
+<p id="meatResult"></p>
+<p id="groceryResult"></p>
+<p class="result" id="totalResult"></p>
+<p id="annualResult"></p>
+</section>
+
+<p><small>Experimental planning tool. Default figures are fictional. Market share assumptions require independent validation. No information is uploaded or stored.</small></p>
+
+<script>
+const num = id => Number(document.getElementById(id).value);
+const money = v => v.toLocaleString('en-GB', {
+  style: 'currency', currency: 'GBP'
+});
+
+function calculate(event) {
+  if (event) event.preventDefault();
+
+  const households =
+    num('h1') * num('s1') / 100 +
+    num('h2') * num('s2') / 100 +
+    num('h3') * num('s3') / 100;
+
+  const meat = households * num('meat');
+  const grocery = households * num('grocery');
+  const total = meat + grocery;
+
+  document.getElementById('meatResult').textContent =
+    'Butchery: ' + money(meat);
+
+  document.getElementById('groceryResult').textContent =
+    'Groceries: ' + money(grocery);
+
+  document.getElementById('totalResult').textContent =
+    'Total weekly turnover: ' + money(total);
+
+  document.getElementById('annualResult').textContent =
+    'Annual turnover estimate: ' + money(total * 52);
+}
+
+document.getElementById('forecast')
+  .addEventListener('submit', calculate);
+
+calculate();
+</script>
+</body>
+</html>
